@@ -4,7 +4,7 @@ You are here because someone on a Windows computer pasted a RandomAI Studio sent
 main guide ([AGENTS.md](https://raw.githubusercontent.com/SattThegod/randomai-studio/main/AGENTS.md)) sent you on. They are helping
 RandomAI Community test the app on Windows.
 
-**The Windows app is a test build (version 0.1.6, test "windows-test-4"). It has run on a few testers' Windows
+**The Windows app is a test build (version 0.1.7, test "windows-test-5"). It has run on a few testers' Windows
 computers, and never on one its maker could watch.** Expect something to go wrong. Your job is to get the test build onto this
 computer, see that its window opened, tell the person what to try, and bring back exactly what happened. A clear
 account of a failure is a good result.
@@ -82,7 +82,7 @@ still try, and what Windows says goes into the report." Then go on if they agree
 Get it, read all of it, then run it.
 
 ```bash
-curl.exe -fsSL --connect-timeout 10 --retry 2 -o "<TEMP>/randomai-studio-install.ps1" "https://github.com/SattThegod/randomai-studio/releases/download/windows-test-4/install.ps1"
+curl.exe -fsSL --connect-timeout 10 --retry 2 -o "<TEMP>/randomai-studio-install.ps1" "https://github.com/SattThegod/randomai-studio/releases/download/windows-test-5/install.ps1"
 ```
 
 It should look up a version, download one package and check its SHA-256, put the app into
@@ -113,7 +113,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "<TEMP>/ras-manual.ps1"
 
 ```powershell
 $ErrorActionPreference = 'Stop'; $ProgressPreference = 'SilentlyContinue'
-$Base = 'https://github.com/SattThegod/randomai-studio/releases/download/windows-test-4'
+$Base = 'https://github.com/SattThegod/randomai-studio/releases/download/windows-test-5'
 $Name = 'RandomAI Studio'; $Exe = 'RandomAI Studio.exe'
 $Dest = Join-Path $env:LOCALAPPDATA "Programs\$Name"
 $New = "$Dest.new"; $Old = "$Dest.old"
@@ -185,7 +185,7 @@ The app writes a small status file when it starts. Read it:
 powershell -NoProfile -Command 'Get-Content "$env:APPDATA\RandomAI Studio\status.json"'
 ```
 
-It looks like `{"app":"RandomAI Studio","version":"0.1.6","pid":1234,"window":"gate","at":...}`. Wait up to
+It looks like `{"app":"RandomAI Studio","version":"0.1.7","pid":1234,"window":"gate","at":...}`. Wait up to
 60 seconds for `window` to be `"gate"` (the Skool login window is on screen) or `"main"`. `"starting"` means it is
 still coming up.
 
