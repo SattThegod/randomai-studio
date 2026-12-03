@@ -4,8 +4,8 @@ You are here because someone on a Windows computer pasted a RandomAI Studio sent
 main guide ([AGENTS.md](https://raw.githubusercontent.com/SattThegod/randomai-studio/main/AGENTS.md)) sent you on. They are helping
 RandomAI Community test the app on Windows.
 
-**The Windows app is a test build (version 0.1.8, test "windows-test-6"). It has run on a few testers' Windows
-computers, and never on one its maker could watch.** Expect something to go wrong. Your job is to get the test build onto this
+**The Windows app is a test build (version 0.1.9, test "windows-test-7"). It has run on a handful of Windows
+computers.** Expect something to go wrong. Your job is to get the test build onto this
 computer, see that its window opened, tell the person what to try, and bring back exactly what happened. A clear
 account of a failure is a good result.
 
@@ -22,7 +22,9 @@ Write to the person in short, plain sentences. Never ask them to type a command.
    That is a result of the test.
 4. **No secrets.** Do not open, print or copy passwords, keys, tokens, cookies or the person's own files.
 5. **No administrator rights.** The install needs none. If anything asks for them, stop and write it down.
-6. **Touch only the app's own places:** `%LOCALAPPDATA%\Programs\RandomAI Studio\`, `%APPDATA%\RandomAI Studio\`,
+6. **Touch only the app's own places:** `%LOCALAPPDATA%\Programs\RandomAI Studio\`, `%USERPROFILE%\.randomai-studio\`
+   (its settings, log and status file, and the few files beside it whose names begin with `.randomai-studio.`;
+   a copy older than 0.1.9 kept its data in `%APPDATA%\RandomAI Studio\`),
    `%USERPROFILE%\RandomAI Studio\` and files you made yourself in `%TEMP%`.
 7. **Do not repair the app from the inside.** Do not edit its files and do not install its tools for it. If
    something inside the app fails, note it. A workaround hides the fault this test is meant to find.
@@ -51,8 +53,14 @@ Most mistakes on Windows are made in this section, not in the app. Read it befor
 - **Give the install ten minutes.** Run the install command with a time limit of 600000 ms, or in the background,
   and wait for it to end. The download is about 160 MB. A command that is cut off halfway leaves the install half
   done (the script repairs that on its next run).
-- **Never start the app's `.exe` straight from Bash.** It keeps your command open until the app closes. Use the
-  `Start-Process` line in step 3.
+- **Never start the app's `.exe` yourself**, from Bash or with `Start-Process`. Use the line in step 3, which
+  opens it through Windows' own shell. Started from Bash it keeps your command open until the app closes, and
+  started by you it runs inside your own session's container (next point).
+- **Inside the Claude desktop app, your view of AppData is private.** Windows gives that app, and every program
+  started from it, its own copy of new folders under `%APPDATA%` and `%LOCALAPPDATA%`: what you create there no
+  other program sees, and what another program created there you may not see. The user folder (`%USERPROFILE%`)
+  is shared as normal. That is why the app keeps its data in `%USERPROFILE%\.randomai-studio\`, and why the app
+  is opened through `explorer.exe`, which runs outside that container.
 - **A switch goes in the same command as the script.** In Bash, `RAS_FORCE=1` and `RAS_QUIT_APP=1` are written in
   front, as in `RAS_FORCE=1 powershell ...`. A switch set in one command is gone in the next.
 
@@ -82,12 +90,13 @@ still try, and what Windows says goes into the report." Then go on if they agree
 Get it, read all of it, then run it.
 
 ```bash
-curl.exe -fsSL --connect-timeout 10 --retry 2 -o "<TEMP>/randomai-studio-install.ps1" "https://github.com/SattThegod/randomai-studio/releases/download/windows-test-6/install.ps1"
+curl.exe -fsSL --connect-timeout 10 --retry 2 -o "<TEMP>/randomai-studio-install.ps1" "https://github.com/SattThegod/randomai-studio/releases/download/windows-test-7/install.ps1"
 ```
 
 It should look up a version, download one package and check its SHA-256, put the app into
-`%LOCALAPPDATA%\Programs\RandomAI Studio`, make shortcuts and an "Installed apps" entry, and open the app. If it
-does anything else, do not run it, and say so in the report.
+`%LOCALAPPDATA%\Programs\RandomAI Studio`, make shortcuts and an "Installed apps" entry, and open the app
+(through `explorer.exe`, so that the app does not run inside your own session's container). If it does anything
+else, do not run it, and say so in the report.
 
 ```bash
 powershell -NoProfile -ExecutionPolicy Bypass -File "<TEMP>/randomai-studio-install.ps1"
@@ -113,7 +122,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "<TEMP>/ras-manual.ps1"
 
 ```powershell
 $ErrorActionPreference = 'Stop'; $ProgressPreference = 'SilentlyContinue'
-$Base = 'https://github.com/SattThegod/randomai-studio/releases/download/windows-test-6'
+$Base = 'https://github.com/SattThegod/randomai-studio/releases/download/windows-test-7'
 $Name = 'RandomAI Studio'; $Exe = 'RandomAI Studio.exe'
 $Dest = Join-Path $env:LOCALAPPDATA "Programs\$Name"
 $New = "$Dest.new"; $Old = "$Dest.old"
@@ -168,8 +177,8 @@ try {
     $s.TargetPath = Join-Path $Dest $Exe; $s.WorkingDirectory = $Dest; $s.Save(); "shortcut $lnk"
 } catch { "shortcut not made: $($_.Exception.Message)" }
 
-# 7. start it, and say what Windows answered
-try { Start-Process -FilePath (Join-Path $Dest $Exe) -WorkingDirectory $Dest; 'started' }
+# 7. start it through Windows' own shell, and say what Windows answered
+try { Start-Process -FilePath (Join-Path $env:SystemRoot 'explorer.exe') -ArgumentList ('"' + (Join-Path $Dest $Exe) + '"'); 'started' }
 catch { "Windows did not start it: $($_.Exception.Message)" }
 Remove-Item -LiteralPath $Work -Recurse -Force -ErrorAction SilentlyContinue
 ```
@@ -182,23 +191,36 @@ stop installing and write the report: the two failures together are what the mak
 The app writes a small status file when it starts. Read it:
 
 ```bash
-powershell -NoProfile -Command 'Get-Content "$env:APPDATA\RandomAI Studio\status.json"'
+powershell -NoProfile -Command 'Get-Content "$env:USERPROFILE\.randomai-studio\status.json"'
 ```
 
-It looks like `{"app":"RandomAI Studio","version":"0.1.8","pid":1234,"window":"gate","at":...}`. Wait up to
+It looks like `{"app":"RandomAI Studio","version":"0.1.9","pid":1234,"window":"gate","at":...}`. Wait up to
 60 seconds for `window` to be `"gate"` (the Skool login window is on screen) or `"main"`. `"starting"` means it is
 still coming up.
 
-If the file never appears, or `window` stays `"starting"` or `"closed"`, open the app once yourself and wait again:
+If the file never appears, or `window` stays `"starting"` or `"closed"`, open the app once yourself and wait again.
+This line opens it through Windows' own shell, the way a click in the Start menu does (`[char]34` is a double
+quote: the path has a space in it):
 
 ```bash
-powershell -NoProfile -Command 'Start-Process -FilePath "$env:LOCALAPPDATA\Programs\RandomAI Studio\RandomAI Studio.exe" -WorkingDirectory "$env:LOCALAPPDATA\Programs\RandomAI Studio"'
+powershell -NoProfile -Command 'Start-Process -FilePath "$env:SystemRoot\explorer.exe" -ArgumentList ([char]34 + "$env:LOCALAPPDATA\Programs\RandomAI Studio\RandomAI Studio.exe" + [char]34)'
 ```
 
 Then read the end of the app's log. Lines that begin with `crash:` say what broke:
 
 ```bash
-powershell -NoProfile -Command 'Get-Content "$env:APPDATA\RandomAI Studio\logs\main.log" -Tail 60'
+powershell -NoProfile -Command 'Get-Content "$env:USERPROFILE\.randomai-studio\logs\main.log" -Tail 60'
+```
+
+The first start of this version writes a line that begins with `data folder:`. It says whether the data of an
+older copy was carried over, and from where. A line that begins with `host:` means the app was started inside
+another app's container and could not leave it. Quote both in the report.
+
+A start that ended before the app's log was open (it handed over to a copy outside your container, or it asked
+the person for a normal start) leaves its reason in a small file beside the data folder. If it exists, read it too:
+
+```bash
+powershell -NoProfile -Command 'Get-Content "$env:USERPROFILE\.randomai-studio.start.log" -Tail 20'
 ```
 
 Ask the person: "Do you see the RandomAI Studio window? Does it look right: text readable, nothing black, white
@@ -219,7 +241,8 @@ Say this, in your own words:
 > 5. **New project** in that style, about anything. Wait for the preview.
 > 6. In the chat, ask for one change, for example "Change the headline to: Hello from Windows".
 > 7. **Export**, then **Draft**.
-> 8. Close the app and open it again from the Start menu.
+> 8. Close the app and open it again from the Start menu. See whether you are still logged in and your project
+>    is still there.
 >
 > When you are done, or stuck, come back here and say so. I will write the report for you to post.
 
@@ -253,7 +276,9 @@ everything the install printed if it failed.
 | A blue window "Windows protected your PC" | SmartScreen. Not expected here: files fetched this way carry no download mark | Note its words. What to press is the person's own decision |
 | `RandomAI Studio is open` | The app is running | Ask, then `RAS_QUIT_APP=1` |
 | `The older copy could not be replaced` | A file of the app is still open, often a File Explorer window on its folder | Close the app and that window. Run it again |
-| The status file says `gate` or `main` but the person sees no window | The window is behind others or on another screen | Run the `Start-Process` line of step 3: the app brings its window forward |
+| The status file says `gate` or `main` but the person sees no window | The window is behind others or on another screen | Run the line of step 3 that opens the app: it brings its window forward |
+| A small window says "Please open RandomAI Studio from the Start menu or from its Desktop icon this one time" | The app was started inside your session's container and could not get out of it by itself, and there is older data it will not carry over from in there | Ask the person to do exactly that: open it from the Start menu or the Desktop icon. Then read the status file again. Put the window's words in the report |
+| After closing and opening again the app asks for the Skool login again, or its projects and settings are gone | Versions up to 0.1.8 kept their data in AppData, where the app the installer opened and the app opened from the Desktop each got their own copy ("How to run commands here") | Update (above): from version 0.1.9 the data is in the user folder and the older data is carried over at the first start. If it still happens after the update, write the report and quote the log's `data folder:` and `host:` lines |
 | The window is all white or all black | The app started but did not draw | Note it. Send the last 60 lines of the log |
 | The log has lines that begin with `crash:` | Something inside the app broke | Quote them in the report |
 | In the app's chat the AI says it cannot run commands: "This tool is not available inside RandomAI Studio" | Version 0.1.4 refused PowerShell, which Claude Code uses for commands on a computer without Git for Windows | Update (above): from version 0.1.5 the app allows it. If it still happens after the update, write the report and quote the log lines that contain `refused the tool` |
@@ -269,4 +294,5 @@ powershell -NoProfile -ExecutionPolicy Bypass -Command '& "$env:LOCALAPPDATA\Pro
 
 If the by-hand steps did the install there is no uninstall script: delete `%LOCALAPPDATA%\Programs\RandomAI Studio`
 and the "RandomAI Studio" shortcut in the Start menu. Leave `%USERPROFILE%\RandomAI Studio\` (their videos) and
-`%APPDATA%\RandomAI Studio\` alone unless they ask in so many words to delete them too.
+`%USERPROFILE%\.randomai-studio\` (the app's data; an older copy's is in `%APPDATA%\RandomAI Studio\`) alone
+unless they ask in so many words to delete them too.

@@ -82,7 +82,8 @@ says "is installed in" or "is already installed in". A line that starts with `âœ
 The app writes a small status file when it starts:
 
 - Mac: `~/Library/Application Support/RandomAI Studio/status.json`
-- Windows: `%APPDATA%\RandomAI Studio\status.json`
+- Windows: `%USERPROFILE%\.randomai-studio\status.json` (a copy older than 0.1.9 wrote it to
+  `%APPDATA%\RandomAI Studio\status.json`)
 
 It looks like `{"app":"RandomAI Studio","version":"0.1.3","pid":1234,"window":"gate","at":1795430000000}`
 (`at` is the time in milliseconds). On a Mac, read it with:
@@ -250,8 +251,15 @@ in RandomAI Community, together with the link to their recording if they made on
 | | Mac | Windows |
 |---|---|---|
 | The app | `/Applications/RandomAI Studio.app` (or `~/Applications`) | `%LOCALAPPDATA%\Programs\RandomAI Studio\` |
-| Settings, the log, the status file | `~/Library/Application Support/RandomAI Studio/` | `%APPDATA%\RandomAI Studio\` |
+| Settings, the log, the status file | `~/Library/Application Support/RandomAI Studio/` | `%USERPROFILE%\.randomai-studio\` |
 | The person's videos and styles | `~/RandomAI Studio/` | `%USERPROFILE%\RandomAI Studio\` |
+
+On Windows, versions up to 0.1.8 kept the settings, the log and the status file in `%APPDATA%\RandomAI Studio\`.
+From 0.1.9 they are in the user folder, and what the older version saved is carried over at the first start (the
+log then has a line that begins with `data folder:`). If the copy on the computer is older than 0.1.9 and you run
+inside the Claude desktop app, the log you can read under `%APPDATA%` may belong to another start of the app than
+the one the person used: Windows gives programs started from that app their own private view of AppData. Say so
+in the report.
 
 ## Known problems
 
@@ -268,6 +276,8 @@ in RandomAI Community, together with the link to their recording if they made on
 | Mac: "RandomAI Studio is damaged" or "cannot be opened" | The download mark is still on the app (it was copied by hand, not by the script) | `xattr -dr com.apple.quarantine "/Applications/RandomAI Studio.app"`, then open it again. This removes a mark from this one app; it does not switch Gatekeeper off |
 | Windows: `The package does not hold RandomAI Studio.exe`, or the program disappears after install | An antivirus removed it | Do not disable the antivirus. Tell the person which program blocked it; they can allow RandomAI Studio there themselves. Then run the script again |
 | Windows: "Smart App Control blocked an app that may be unsafe" | Windows refuses apps without a publisher's signature | It cannot be allowed for one app. Write the report |
+| Windows: a small window says "Please open RandomAI Studio from the Start menu or from its Desktop icon this one time" | The app was started from inside the Claude desktop app and could not get out of its container by itself | Ask the person to do exactly that, once. Afterwards the app opens normally however it is started |
+| Windows: after closing and opening again the app asks for the Skool login again, or its projects and settings are gone | Versions up to 0.1.8 kept their data in AppData. Windows gives every program started from the Claude desktop app a private copy of AppData, so the app the installer opened and the app opened from the Desktop each had their own data | Update: the test build named in `WINDOWS-TEST.md` keeps its data in the user folder and carries the older data over. No video was lost: the films are in the person's `RandomAI Studio` folder |
 | The status file says `gate` but the person sees no window | The window is behind others or on another screen | Mac: `open -a "RandomAI Studio"`. Windows: start the program again; it brings its window forward |
 | Windows: in the app's chat the AI says it cannot run commands ("This tool is not available inside RandomAI Studio") | Version 0.1.4 refused PowerShell, which Claude Code uses for commands on a computer without Git for Windows | Update: the test build named in `WINDOWS-TEST.md` allows it |
 | In the app, "Set up transcription" ends with "Transcription is set up" but the step on Home still offers **Set up** | Versions up to 0.1.5 looked for the speech model in the wrong folder. Transcription itself works | Update: from version 0.1.6 the step shows as done by itself. No new set-up is needed |
