@@ -4,7 +4,7 @@ You are here because someone on a Windows computer pasted a RandomAI Studio sent
 main guide ([AGENTS.md](https://raw.githubusercontent.com/SattThegod/randomai-studio/main/AGENTS.md)) sent you on. They are helping
 RandomAI Community test the app on Windows.
 
-**The Windows app is a test build (version 0.1.11, test "windows-test-9"). It has run on a handful of Windows
+**The Windows app is a test build (version 0.1.12, test "windows-test-10"). It has run on a handful of Windows
 computers.** Expect something to go wrong. Your job is to get the test build onto this
 computer, see that its window opened, tell the person what to try, and bring back exactly what happened. A clear
 account of a failure is a good result.
@@ -90,7 +90,7 @@ still try, and what Windows says goes into the report." Then go on if they agree
 Get it, read all of it, then run it.
 
 ```bash
-curl.exe -fsSL --connect-timeout 10 --retry 2 -o "<TEMP>/randomai-studio-install.ps1" "https://github.com/SattThegod/randomai-studio/releases/download/windows-test-9/install.ps1"
+curl.exe -fsSL --connect-timeout 10 --retry 2 -o "<TEMP>/randomai-studio-install.ps1" "https://github.com/SattThegod/randomai-studio/releases/download/windows-test-10/install.ps1"
 ```
 
 It should look up a version, download one package and check its SHA-256, put the app into
@@ -122,7 +122,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "<TEMP>/ras-manual.ps1"
 
 ```powershell
 $ErrorActionPreference = 'Stop'; $ProgressPreference = 'SilentlyContinue'
-$Base = 'https://github.com/SattThegod/randomai-studio/releases/download/windows-test-9'
+$Base = 'https://github.com/SattThegod/randomai-studio/releases/download/windows-test-10'
 $Name = 'RandomAI Studio'; $Exe = 'RandomAI Studio.exe'
 $Dest = Join-Path $env:LOCALAPPDATA "Programs\$Name"
 $New = "$Dest.new"; $Old = "$Dest.old"
@@ -194,7 +194,7 @@ The app writes a small status file when it starts. Read it:
 powershell -NoProfile -Command 'Get-Content "$env:USERPROFILE\.randomai-studio\status.json"'
 ```
 
-It looks like `{"app":"RandomAI Studio","version":"0.1.11","pid":1234,"window":"gate","at":...}`. Wait up to
+It looks like `{"app":"RandomAI Studio","version":"0.1.12","pid":1234,"window":"gate","at":...}`. Wait up to
 60 seconds for `window` to be `"gate"` (the Skool login window is on screen) or `"main"`. `"starting"` means it is
 still coming up.
 
@@ -212,9 +212,10 @@ Then read the end of the app's log. Lines that begin with `crash:` say what brok
 powershell -NoProfile -Command 'Get-Content "$env:USERPROFILE\.randomai-studio\logs\main.log" -Tail 60'
 ```
 
-The first start of this version writes a line that begins with `data folder:`. It says whether the data of an
-older copy was carried over, and from where. A line that begins with `host:` means the app was started inside
-another app's container and could not leave it. Quote both in the report.
+The start that sets the data folder up (the first one on version 0.1.9 or later) writes a line that begins with
+`data folder:`. It says whether the data of an older copy was carried over, and from where. Later starts and later
+updates write no such line, and that is not a fault. A line that begins with `host:` means the app was started
+inside another app's container and could not leave it. Quote the ones that are there in the report.
 
 A start that ended before the app's log was open (it handed over to a copy outside your container, or it asked
 the person for a normal start) leaves its reason in a small file beside the data folder. If it exists, read it too:
@@ -240,7 +241,7 @@ Say this, in your own words:
 > 4. **Install a style**: choose "Vox-style Motion Graphics with Claude".
 > 5. **New project** in that style, about anything. Wait for the preview.
 > 6. In the chat, ask for one change, for example "Change the headline to: Hello from Windows".
-> 7. **Export**, then **Draft**.
+> 7. **Export**, then **Draft**. A percentage should count up while it exports: note it if none shows.
 > 8. Close the app and open it again from the Start menu. See whether you are still logged in and your project
 >    is still there.
 >
