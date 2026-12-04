@@ -47,7 +47,8 @@ Write a RandomAI Studio test report for me: https://github.com/SattThegod/random
 curl -fsSL --connect-timeout 10 https://raw.githubusercontent.com/SattThegod/randomai-studio/main/install.sh | bash
 ```
 
-> **Windows is in testing.** The sentence above works on Windows too: your Claude sets up a test build, which may not work yet, and writes a report if it does not. There is no one-command way for Windows yet.
+**Windows:** use the sentence above. It is the one way to install on Windows for now: your Claude runs the
+installer for you and checks that the app's window opened.
 
 ## What the installer does
 
@@ -62,6 +63,8 @@ time: that is also how you update. Your videos and settings are kept.
 ## What you need
 
 - macOS 12 or newer, or 64-bit Windows 10 or 11.
+- On Windows: the app has no publisher's signature yet. Where Windows' Smart App Control is switched on, Windows
+  refuses to open it, and nothing can allow one app there. Your Claude tells you if that is the case on your PC.
 - Membership of RandomAI Community on Skool.
 - Your own Claude plan (or ChatGPT plan, for Codex). The app uses your own AI on your own computer; it never sees
   your password.
@@ -71,7 +74,7 @@ Everything else (the video tools) the app sets up itself from its Home page.
 ## Remove
 
 - **Mac:** move RandomAI Studio from Applications to the Trash.
-- **Windows:** Settings → Apps → Installed apps → RandomAI Studio → Uninstall.
+- **Windows:** paste the sentence below into Claude Code.
 - **Either:** paste `Remove RandomAI Studio for me: https://github.com/SattThegod/randomai-studio` into Claude Code.
 
 Your videos stay in the `RandomAI Studio` folder in your home folder until you delete them yourself.

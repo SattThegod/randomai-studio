@@ -24,6 +24,13 @@ curl -fsSL --connect-timeout 10 https://raw.githubusercontent.com/SattThegod/ran
 
 (In PowerShell: `curl.exe` and `-o "$env:TEMP\randomai-studio-guide.md"`.)
 
+**On a Windows computer, your steps are in another file.** Download
+`https://raw.githubusercontent.com/SattThegod/randomai-studio/main/WINDOWS.md` to a file
+(`curl.exe -fsSL --connect-timeout 10 <that address> -o <a file in the temp folder>`), read the file itself and not
+a summary of it, and follow it for Set up, Update, Fix and Remove. Every command in the guide you are reading now
+is written for a Mac. Its rules, "Test report", "Where things are" and "The report, when you cannot fix it" apply
+on Windows as written.
+
 ## Rules that never bend
 
 1. **Only on the person's own computer.** If you are running in a cloud or remote session (your files are not the
@@ -45,8 +52,6 @@ curl -fsSL --connect-timeout 10 https://raw.githubusercontent.com/SattThegod/ran
 ## Set up
 
 ### 1. Look at the computer
-
-**Windows is in testing.** If this is a Windows computer: the Windows app is a test build that may not work yet. Say so in one sentence and ask the person whether to go on. If they agree, download `https://raw.githubusercontent.com/SattThegod/randomai-studio/main/WINDOWS-TEST.md` to a file (`curl.exe -fsSL --connect-timeout 10 <that address> -o <a file in the temp folder>`), read the file itself and not a summary of it, and follow it for Set up, Update and Fix. This guide has no Windows install steps. Its rules, "Test report", "Remove" and "Where things are" apply on Windows as written.
 
 Find out which system this is (macOS or Windows), its version and its processor. The app needs macOS 12 or newer,
 or 64-bit Windows 10 or 11. If the computer is older, say so plainly and stop.
@@ -106,7 +111,7 @@ open -a "RandomAI Studio"
 tail -n 60 "$HOME/Library/Application Support/RandomAI Studio/logs/main.log"
 ```
 
-On Windows the same three commands are in step 3 of `WINDOWS-TEST.md`, written for the shell you have there.
+On Windows the same three commands are in step 3 of `WINDOWS.md`, written for the shell you have there.
 
 ### 5. Tell the person what to do next
 
@@ -128,7 +133,7 @@ video right now? I need to close it to update." Only after they say it can be cl
 `RAS_QUIT_APP=1`:
 
 - Mac: `RAS_QUIT_APP=1 bash /tmp/randomai-studio-install.sh`
-- Windows: `$env:RAS_QUIT_APP = "1"`, then the command from step 3
+- Windows: "Update and repair" in `WINDOWS.md`
 
 Their videos, settings and Skool login are kept: they live outside the app's own folder.
 
@@ -148,8 +153,7 @@ not install problems. The app's Home page has a system check that repairs tools;
 Ask first. Then:
 
 - Mac: quit the app, and move `/Applications/RandomAI Studio.app` (or the copy in `~/Applications`) to the Trash.
-- Windows: `powershell -NoProfile -ExecutionPolicy Bypass -Command '& "$env:LOCALAPPDATA\Programs\RandomAI Studio\uninstall.ps1"'`
-  (the single quotes matter when your shell is Bash).
+- Windows: "Remove" in `WINDOWS.md`.
 
 Leave the person's videos (the `RandomAI Studio` folder in their home folder) and the app's data folder alone
 unless they ask in so many words to delete them too.
@@ -169,7 +173,7 @@ Read these and nothing else in the app's data folder (that folder also holds the
 - whether the app is installed, and which version;
 - the system: its version, the processor, the memory and the free disk space (on a Mac: `sw_vers`, `uname -m`,
   `sysctl -n hw.memsize`, `df -h /`). On Windows also the name of the active antivirus and whether Smart App
-  Control is on, off or evaluating: the two commands are in step 1 of `WINDOWS-TEST.md`;
+  Control is on, off or evaluating: the two commands are in step 1 of `WINDOWS.md`;
 - Claude Code: its version and where it is, if a `claude` command is on this computer.
 
 In the log, every start of the app is a line with `start <version> on <system>`. Work from the last three starts.
@@ -179,9 +183,8 @@ Every few minutes the app writes a line about its membership check (`skool check
 Leave those lines out everywhere, also when you count "the last 30 lines": they say nothing about the test. Keep
 one only if it ends in something other than `member`.
 
-Do not say whether the app is up to date from what the repository's page shows. If it matters: on a Mac the
-newest released version is the first line of `https://github.com/SattThegod/randomai-studio/releases/latest/download/checksums.txt`;
-on Windows it is the version named at the top of `WINDOWS-TEST.md`.
+Do not say whether the app is up to date from what the repository's page shows. If it matters: the newest
+released version is the first line of `https://github.com/SattThegod/randomai-studio/releases/latest/download/checksums.txt`.
 
 ### 2. Ask
 
@@ -277,9 +280,9 @@ in the report.
 | Windows: `The package does not hold RandomAI Studio.exe`, or the program disappears after install | An antivirus removed it | Do not disable the antivirus. Tell the person which program blocked it; they can allow RandomAI Studio there themselves. Then run the script again |
 | Windows: "Smart App Control blocked an app that may be unsafe" | Windows refuses apps without a publisher's signature | It cannot be allowed for one app. Write the report |
 | Windows: a small window says "Please open RandomAI Studio from the Start menu or from its Desktop icon this one time" | The app was started from inside the Claude desktop app and could not get out of its container by itself | Ask the person to do exactly that, once. Afterwards the app opens normally however it is started |
-| Windows: after closing and opening again the app asks for the Skool login again, or its projects and settings are gone | Versions up to 0.1.8 kept their data in AppData. Windows gives every program started from the Claude desktop app a private copy of AppData, so the app the installer opened and the app opened from the Desktop each had their own data | Update: the test build named in `WINDOWS-TEST.md` keeps its data in the user folder and carries the older data over. No video was lost: the films are in the person's `RandomAI Studio` folder |
+| Windows: after closing and opening again the app asks for the Skool login again, or its projects and settings are gone | Versions up to 0.1.8 kept their data in AppData. Windows gives every program started from the Claude desktop app a private copy of AppData, so the app the installer opened and the app opened from the Desktop each had their own data | Update: from version 0.1.9 the app keeps its data in the user folder and carries the older data over. No video was lost: the films are in the person's `RandomAI Studio` folder |
 | The status file says `gate` but the person sees no window | The window is behind others or on another screen | Mac: `open -a "RandomAI Studio"`. Windows: start the program again; it brings its window forward |
-| Windows: in the app's chat the AI says it cannot run commands ("This tool is not available inside RandomAI Studio") | Version 0.1.4 refused PowerShell, which Claude Code uses for commands on a computer without Git for Windows | Update: the test build named in `WINDOWS-TEST.md` allows it |
+| Windows: in the app's chat the AI says it cannot run commands ("This tool is not available inside RandomAI Studio") | Version 0.1.4 refused PowerShell, which Claude Code uses for commands on a computer without Git for Windows | Update: from version 0.1.5 the app allows it |
 | In the app, "Set up transcription" ends with "Transcription is set up" but the step on Home still offers **Set up** | Versions up to 0.1.5 looked for the speech model in the wrong folder. Transcription itself works | Update: from version 0.1.6 the step shows as done by itself. No new set-up is needed |
 | The log ends with a line containing `failed to start` | Something inside the app did not start | Run Fix once. Then the report |
 
