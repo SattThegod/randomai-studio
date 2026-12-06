@@ -209,7 +209,7 @@ The app writes a small status file when it starts. Read it:
 powershell -NoProfile -Command 'Get-Content "$env:USERPROFILE\.randomai-studio\status.json"'
 ```
 
-It looks like `{"app":"RandomAI Studio","version":"0.1.14","pid":1234,"window":"gate","at":...}`. Wait up to
+It looks like `{"app":"RandomAI Studio","version":"0.1.15","pid":1234,"window":"gate","at":...}`. Wait up to
 60 seconds for `window` to be `"gate"` (the Skool login window is on screen) or `"main"` (the person was already
 logged in). `"starting"` means it is still coming up.
 
