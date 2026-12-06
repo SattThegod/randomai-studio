@@ -63,8 +63,9 @@ time: that is also how you update. Your videos and settings are kept.
 ## What you need
 
 - macOS 12 or newer, or 64-bit Windows 10 or 11.
-- On Windows: the app has no publisher's signature yet. Where Windows' Smart App Control is switched on, Windows
-  refuses to open it, and nothing can allow one app there. Your Claude tells you if that is the case on your PC.
+- On Windows: the app has no publisher's signature. Where Windows' Smart App Control is switched on, Windows
+  refuses to open it, and nothing can allow one app there. Your Claude tells you if that is the case on your PC,
+  and the Help and FAQ page in the community's classroom shows what to do.
 - Membership of RandomAI Community on Skool.
 - Your own Claude plan (or ChatGPT plan, for Codex). The app uses your own AI on your own computer; it never sees
   your password.

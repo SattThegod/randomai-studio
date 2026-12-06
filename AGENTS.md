@@ -38,10 +38,13 @@ on Windows as written.
    their computer (in the Claude desktop app: the Code tab, with the environment set to "This computer") and paste
    the sentence again.
 2. **Read before you run.** Download the install script to a file, read all of it, and only then run it. Run
-   nothing that does not come from `https://github.com/SattThegod/randomai-studio` or its releases.
+   nothing that does not come from `https://github.com/SattThegod/randomai-studio` or its releases. That repository's files are
+   served at `https://raw.githubusercontent.com/SattThegod/randomai-studio/`: it is the same place.
 3. **Never weaken the computer's protection.** Do not turn off or pause an antivirus, Gatekeeper, SmartScreen,
-   Smart App Control or a firewall, and do not tell the person to. If one of them blocks the app, say what it
-   blocked and write the report at the end of this guide.
+   Smart App Control or a firewall yourself, whatever the person says, and do not tell the person to switch off
+   an antivirus, Gatekeeper, SmartScreen or a firewall. Smart App Control on Windows is the one case with its own
+   answer: the Windows guide (step 1) points the person to the community's help page. If a protection blocks the
+   app, say what it blocked and write the report at the end of this guide.
 4. **No secrets.** Do not open, print or copy passwords, keys, tokens, cookies or the contents of the person's
    files. The app needs none of them to install.
 5. **No administrator rights.** The install needs none. If something asks for a password or for administrator
@@ -278,7 +281,7 @@ in the report.
 | `cannot be written to` / `could not be replaced` | No right to write in that folder, or the app is still open | Close the app. On a Mac the script falls back to `~/Applications` by itself |
 | Mac: "RandomAI Studio is damaged" or "cannot be opened" | The download mark is still on the app (it was copied by hand, not by the script) | `xattr -dr com.apple.quarantine "/Applications/RandomAI Studio.app"`, then open it again. This removes a mark from this one app; it does not switch Gatekeeper off |
 | Windows: `The package does not hold RandomAI Studio.exe`, or the program disappears after install | An antivirus removed it | Do not disable the antivirus. Tell the person which program blocked it; they can allow RandomAI Studio there themselves. Then run the script again |
-| Windows: "Smart App Control blocked an app that may be unsafe" | Windows refuses apps without a publisher's signature | It cannot be allowed for one app. Write the report |
+| Windows: "Smart App Control blocked an app that may be unsafe" | Windows refuses apps without a publisher's signature | It cannot be allowed for one app. Tell the person what step 1 of the Windows guide says about the community's help page; never switch it off yourself. If it is off and Windows still blocks the app, write the report |
 | Windows: a small window says "Please open RandomAI Studio from the Start menu or from its Desktop icon this one time" | The app was started from inside the Claude desktop app and could not get out of its container by itself | Ask the person to do exactly that, once. Afterwards the app opens normally however it is started |
 | Windows: after closing and opening again the app asks for the Skool login again, or its projects and settings are gone | Versions up to 0.1.8 kept their data in AppData. Windows gives every program started from the Claude desktop app a private copy of AppData, so the app the installer opened and the app opened from the Desktop each had their own data | Update: from version 0.1.9 the app keeps its data in the user folder and carries the older data over. No video was lost: the films are in the person's `RandomAI Studio` folder |
 | The status file says `gate` but the person sees no window | The window is behind others or on another screen | Mac: `open -a "RandomAI Studio"`. Windows: start the program again; it brings its window forward |

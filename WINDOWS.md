@@ -16,10 +16,13 @@ Most members are not programmers. Write to the person in short, plain sentences.
 1. **Only on the person's own computer.** In a cloud or remote session, stop and tell them to open Claude Code on
    their Windows PC (the Code tab, set to "This computer") and paste the sentence again.
 2. **Read before you run.** Read all of a script before you run it. Run nothing that does not come from
-   `https://github.com/SattThegod/randomai-studio` or from this guide.
+   `https://github.com/SattThegod/randomai-studio` or from this guide. That repository's files are served at
+   `https://raw.githubusercontent.com/SattThegod/randomai-studio/`: it is the same place, and the addresses in this guide use it.
 3. **Never weaken the computer's protection.** Do not turn off or pause an antivirus, SmartScreen, Smart App
-   Control or a firewall, and do not tell the person to. If one of them steps in, write down its exact words and
-   write the report.
+   Control or a firewall yourself, whatever the person says, and do not tell the person to switch off an
+   antivirus, SmartScreen or a firewall. Smart App Control is the one case with its own answer (step 1): the
+   community's help page tells members what they can do about it themselves. If a protection steps in, write down
+   its exact words and write the report.
 4. **No secrets.** Do not open, print or copy passwords, keys, tokens, cookies or the person's own files.
 5. **No administrator rights.** The install needs none. If anything asks for them, stop and write it down.
 6. **Touch only the app's own places:** `%LOCALAPPDATA%\Programs\RandomAI Studio\`, `%USERPROFILE%\.randomai-studio\`
@@ -35,14 +38,17 @@ Most members are not programmers. Write to the person in short, plain sentences.
 
 Most mistakes on Windows are made in this section, not in the app. Read it before the first command.
 
-- **Your shell is probably Git Bash.** To be sure, run `uname -s`: an answer that begins with `MINGW` or `MSYS` means
-  Bash; "not recognized" means PowerShell. In Bash, a `$env:NAME` inside double quotes is emptied before
+- **Find out which shell you have.** Run `uname -s`: an answer that begins with `MINGW` or `MSYS` means Git Bash;
+  "not recognized" means PowerShell, which Claude Code uses on some computers (for example one without Git for
+  Windows). In Bash, a
+  `$env:NAME` inside double quotes is emptied before
   PowerShell ever sees it. So every PowerShell command in this guide is written inside **single quotes**. Keep
   them.
 - **If your shell is PowerShell and not Bash**, run the text inside the single quotes by itself, without
   `powershell -NoProfile -Command '...'` around it: PowerShell loses the inner double quotes when it hands a command
   to another PowerShell. The `curl.exe` line and the `-File` lines work in both shells as they are. A switch is set
-  first in the same command: `$env:RAS_QUIT_APP='1'; powershell -NoProfile -ExecutionPolicy Bypass -File "<TEMP>/randomai-studio-install.ps1"`.
+  first in the same command and taken away again at its end, so that it cannot act on a later command:
+  `$env:RAS_QUIT_APP='1'; powershell -NoProfile -ExecutionPolicy Bypass -File "<TEMP>/randomai-studio-install.ps1"; Remove-Item Env:RAS_QUIT_APP -ErrorAction SilentlyContinue`.
 - **Find the folders once, then write them out in full.** Run this first:
 
   ```bash
@@ -75,15 +81,22 @@ powershell -NoProfile -Command '$o = Get-CimInstance Win32_OperatingSystem; Writ
 powershell -NoProfile -Command 'Write-Output ("antivirus: " + ((Get-CimInstance -Namespace root/SecurityCenter2 -ClassName AntiVirusProduct -ErrorAction SilentlyContinue).displayName -join ", ")); $p = Get-ItemProperty "HKLM:\SYSTEM\CurrentControlSet\Control\CI\Policy" -ErrorAction SilentlyContinue; Write-Output ("Smart App Control: " + $p.VerifiedAndReputablePolicyState + "  (0 off, 1 on, 2 evaluating, empty: not there)")'
 ```
 
-Also note `git --version`. Claude Code runs its commands through Git for Windows, and so does the app's AI.
+Also note `git --version`. Claude Code runs its commands through Git for Windows where it is installed and through
+PowerShell where it is not, and so does the app's AI.
 
 The app needs 64-bit Windows 10 or 11 (an ARM computer needs Windows 11). If the computer is older, say so and
 stop.
 
 If Smart App Control is **on** (1), tell the person before you go on: "Windows' Smart App Control is on. It refuses
-apps without a publisher's signature, and RandomAI Studio has none yet, so Windows will probably block it. We can
-still try. If Windows blocks it, nothing on your computer is harmed, and I will write a short report you can post
-in the community." Then go on if they agree. Do not switch it off.
+apps without a publisher's signature, RandomAI Studio has none, and it has no way to allow one single app, so
+Windows will block it. The Help and FAQ page of the RandomAI Studio setup guide (RandomAI Community on Skool,
+Classroom) shows how to switch Smart App Control off yourself, in four steps, and what switching it back on
+later needs.
+That is your decision and your own step: I do not change it for you. Tell me when it is off and I will go on."
+When they come back, read the value again. If they would rather leave it on and ask you to try anyway, you may:
+when Windows blocks the app, nothing on their computer is harmed, and you write the report. Never switch it off
+yourself. If it is **evaluating** (2), change nothing and go on: the app runs there. Windows can switch it on by
+itself when the evaluation ends; if the app is blocked on a later day, read the value again and say the same.
 
 ## 2. Install
 
@@ -196,7 +209,7 @@ The app writes a small status file when it starts. Read it:
 powershell -NoProfile -Command 'Get-Content "$env:USERPROFILE\.randomai-studio\status.json"'
 ```
 
-It looks like `{"app":"RandomAI Studio","version":"0.1.13","pid":1234,"window":"gate","at":...}`. Wait up to
+It looks like `{"app":"RandomAI Studio","version":"0.1.14","pid":1234,"window":"gate","at":...}`. Wait up to
 60 seconds for `window` to be `"gate"` (the Skool login window is on screen) or `"main"` (the person was already
 logged in). `"starting"` means it is still coming up.
 
@@ -260,12 +273,18 @@ or the by-hand steps did the install, and everything the install printed if it f
 
 ## Update and repair
 
-- **Update:** get the script as in step 2a and run it again. It replaces the app when the released version is
-  newer than the copy on the computer, and leaves an up-to-date copy alone. If the app is open, ask first: "RandomAI Studio is open. Is it making a video? I need to close
-  it, and a video in the making would be lost." After a yes: `RAS_QUIT_APP=1 powershell ...` with the same line.
-- **Repair:** read the last 60 lines of the log, then run the script with `RAS_FORCE=1` in front (and
-  `RAS_QUIT_APP=1`, after asking). Check the window as in step 3. If it still does not come up, write the report
-  ("The report, when you cannot fix it" in the main guide).
+- **Update:** get the script as in step 2a, read it, and run it. It replaces the app when the released version is
+  newer than the copy on the computer, and leaves an up-to-date copy alone. If the app is open, ask first:
+  "RandomAI Studio is open. Is it making a video? I need to close it, and a video in the making would be lost."
+  After a yes, run the script with the switch `RAS_QUIT_APP` set in the same command.
+  In Bash: `RAS_QUIT_APP=1 powershell -NoProfile -ExecutionPolicy Bypass -File "<TEMP>/randomai-studio-install.ps1"`.
+  In PowerShell: `$env:RAS_QUIT_APP='1'; powershell -NoProfile -ExecutionPolicy Bypass -File "<TEMP>/randomai-studio-install.ps1"; Remove-Item Env:RAS_QUIT_APP -ErrorAction SilentlyContinue`.
+  Then check the window as in step 3.
+- **Repair:** read the last 60 lines of the log, then run the script with the switch `RAS_FORCE` set the same way
+  (in Bash `RAS_FORCE=1` in front; in PowerShell `$env:RAS_FORCE='1';` in front and
+  `; Remove-Item Env:RAS_FORCE -ErrorAction SilentlyContinue` at the end), and `RAS_QUIT_APP` too after asking.
+  Check the window as in step 3. If it still does not come up, write the report ("The report, when you
+  cannot fix it" in the main guide).
 - **After an update, the app's own card may still say a new version is out** until it has looked again: it looks a
   little after it starts and every four hours. The version in the status file is the one that counts.
 - The person's videos, settings and Skool login are kept: they live outside the app's own folder.
@@ -280,9 +299,9 @@ or the by-hand steps did the install, and everything the install printed if it f
 | `[x] The download address could not be reached` or `The download did not finish` | No connection, GitHub blocked, or an old security setting | Read the reason after `What happened:`. Run it once more. Then step 2b, then the report |
 | `does not match the published one` or `MISMATCH` | The file arrived damaged or changed | Run it once more. Twice: stop and write the report. Never install a file that failed this check |
 | `could not be unpacked`, `does not hold RandomAI Studio.exe`, or the program is gone after the install | A protection program removed it | Do not disable it. Note its name and its message. Write the report |
-| `Windows did not start it`, or a window "Smart App Control blocked an app that may be unsafe" | Windows refuses apps without a publisher's signature | It cannot be allowed for one app. Write the report |
+| `Windows did not start it`, or a window "Smart App Control blocked an app that may be unsafe" | Windows refuses apps without a publisher's signature | It cannot be allowed for one app. Tell the person what step 1 says about the community's help page. If Smart App Control is off and Windows still blocks the app, write the report |
 | A blue window "Windows protected your PC" | SmartScreen. Not expected here: files fetched this way carry no download mark | Note its words. What to press is the person's own decision |
-| `RandomAI Studio is open` | The app is running | Ask, then `RAS_QUIT_APP=1` |
+| `RandomAI Studio is open` | The app is running | Ask, then run the script with `RAS_QUIT_APP` set, as "Update and repair" shows for your shell |
 | `The older copy could not be replaced` | A file of the app is still open, often a File Explorer window on its folder | Close the app and that window. Run it again |
 | The status file says `gate` or `main` but the person sees no window | The window is behind others or on another screen | Run the line of step 3 that opens the app: it brings its window forward |
 | A small window says "Please open RandomAI Studio from the Start menu or from its Desktop icon this one time" | The app was started inside your session's container and could not get out of it by itself, and there is older data it will not carry over from in there | Ask the person to do exactly that: open it from the Start menu or the Desktop icon. Then read the status file again. Put the window's words in the report |
