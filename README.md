@@ -20,8 +20,10 @@ Open Claude Code on your own computer (in the Claude desktop app: the **Code** t
 Set up RandomAI Studio for me: https://github.com/SattThegod/randomai-studio
 ```
 
-Claude downloads the installer, reads it, runs it, checks that the app's window opened, and tells you what to do
-next. If something goes wrong on your computer, it fixes what it can and tells you plainly what it cannot.
+On a Mac, Claude downloads the installer, reads it and runs it. On Windows it does the same steps itself, one
+plain command at a time: there is no install script there. Either way it checks that the app's window opened and
+tells you what to do next. If something goes wrong on your computer, it fixes what it can and tells you plainly
+what it cannot.
 
 Later, the same works for:
 
@@ -47,10 +49,10 @@ Write a RandomAI Studio test report for me: https://github.com/SattThegod/random
 curl -fsSL --connect-timeout 10 https://raw.githubusercontent.com/SattThegod/randomai-studio/main/install.sh | bash
 ```
 
-**Windows:** use the sentence above. It is the one way to install on Windows for now: your Claude runs the
-installer for you and checks that the app's window opened.
+**Windows:** use the sentence above. It is the one way to install on Windows for now: your Claude does the
+install for you, step by step, and checks that the app's window opened.
 
-## What the installer does
+## What the install does
 
 1. Looks up the newest version.
 2. Downloads the app for your computer (100 to 160 MB) and checks it against the published SHA-256.

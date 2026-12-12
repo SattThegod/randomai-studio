@@ -55,7 +55,7 @@ main() {
   }
 
   # ── this computer ───────────────────────────────────────────────────────────────────────────────────────────
-  [ "$(uname -s)" = "Darwin" ] || fail "This installer is for a Mac. On Windows, use install.ps1 instead."
+  [ "$(uname -s)" = "Darwin" ] || fail "This installer is for a Mac. On Windows, paste the set-up sentence into Claude Code instead."
   local arch
   case "$(uname -m)" in
     arm64) arch="arm64" ;;

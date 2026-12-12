@@ -39,7 +39,8 @@ on Windows as written.
    the sentence again.
 2. **Read before you run.** Download the install script to a file, read all of it, and only then run it. Run
    nothing that does not come from `https://github.com/SattThegod/randomai-studio` or its releases. That repository's files are
-   served at `https://raw.githubusercontent.com/SattThegod/randomai-studio/`: it is the same place.
+   served at `https://raw.githubusercontent.com/SattThegod/randomai-studio/`: it is the same place. (On Windows there is no script:
+   the commands written in the Windows guide are the install.)
 3. **Never weaken the computer's protection.** Do not turn off or pause an antivirus, Gatekeeper, SmartScreen,
    Smart App Control or a firewall yourself, whatever the person says, and do not tell the person to switch off
    an antivirus, Gatekeeper, SmartScreen or a firewall. Smart App Control on Windows is the one case with its own
@@ -81,9 +82,8 @@ bash /tmp/randomai-studio-install.sh
 
 The download is 100 to 160 MB, so allow a few minutes on a slow connection.
 
-Read every line the script prints. Success ends with a line that starts with `✓` (Mac) or `[ok]` (Windows) and
-says "is installed in" or "is already installed in". A line that starts with `✗` or `[x]` is a failure: find it in
-"Known problems" below.
+Read every line the script prints. Success ends with a line that starts with `✓` and says "is installed in" or
+"is already installed in". A line that starts with `✗` is a failure: find it in "Known problems" below.
 
 ### 4. Make sure the window is really there
 
@@ -144,7 +144,7 @@ Their videos, settings and Skool login are kept: they live outside the app's own
 
 1. Read the last 60 lines of the log and the status file.
 2. Run the script with `RAS_FORCE=1` (and `RAS_QUIT_APP=1`, after asking as above). It downloads the app again and
-   replaces the copy on the computer.
+   replaces the copy on the computer. On Windows: "Update and repair" in `WINDOWS.md` instead.
 3. Check the window as in step 4.
 4. If it still does not come up, write the report.
 
@@ -176,7 +176,8 @@ Read these and nothing else in the app's data folder (that folder also holds the
 - whether the app is installed, and which version;
 - the system: its version, the processor, the memory and the free disk space (on a Mac: `sw_vers`, `uname -m`,
   `sysctl -n hw.memsize`, `df -h /`). On Windows also the name of the active antivirus and whether Smart App
-  Control is on, off or evaluating: the two commands are in step 1 of `WINDOWS.md`;
+  Control is on, off or evaluating: the commands are in step 1 of `WINDOWS.md` and under "For a report: the
+  antivirus's name" there;
 - Claude Code: its version and where it is, if a `claude` command is on this computer.
 
 In the log, every start of the app is a line with `start <version> on <system>`. Work from the last three starts.
@@ -271,20 +272,21 @@ in the report.
 
 | What you see | What it means | What to do |
 |---|---|---|
-| `This installer is for a Mac` / `for Windows` | The wrong script for this system | Use the other one |
-| `needs macOS 12 or newer` / `needs Windows 10 or 11` / `needs 64-bit Windows` | The computer is too old | Tell the person. There is no workaround |
+| `This installer is for a Mac` | The Mac script was run on another system | On Windows, follow the Windows guide |
+| `needs macOS 12 or newer`, or Windows older than 64-bit Windows 10 | The computer is too old | Tell the person. There is no workaround |
 | A download stands still for many seconds before anything is printed | One of GitHub's server addresses cannot be reached from this network, and the download tool waits on it before it tries the next one | Nothing is broken. The install script moves on by itself after a few seconds. For a `curl` you run yourself, add `--connect-timeout 10`, as in the command above |
 | `That did not get through at once. Trying again, with more patience…` | The quick first try failed; the script is trying again with longer waits | Let it run. It ends with `✓` or with one of the lines below |
 | `The download address could not be reached` or `The download did not finish` | No connection, or GitHub is blocked on this network | Check the connection and run it once more. If GitHub is blocked (an office or school network), say so |
 | `does not match the published one` | The file arrived damaged or changed | Run it once more. If it happens twice, stop and write the report. Never install a file that failed this check |
-| `RandomAI Studio is open` | The app is running | Ask the person, then use `RAS_QUIT_APP=1` (see Update) |
+| `RandomAI Studio is open` | The app is running | Ask the person. Then, on a Mac, use `RAS_QUIT_APP=1` (see Update); on Windows, "If the app is open" in the Windows guide |
 | `cannot be written to` / `could not be replaced` | No right to write in that folder, or the app is still open | Close the app. On a Mac the script falls back to `~/Applications` by itself |
 | Mac: "RandomAI Studio is damaged" or "cannot be opened" | The download mark is still on the app (it was copied by hand, not by the script) | `xattr -dr com.apple.quarantine "/Applications/RandomAI Studio.app"`, then open it again. This removes a mark from this one app; it does not switch Gatekeeper off |
-| Windows: `The package does not hold RandomAI Studio.exe`, or the program disappears after install | An antivirus removed it | Do not disable the antivirus. Tell the person which program blocked it; they can allow RandomAI Studio there themselves. Then run the script again |
+| Windows: `RandomAI Studio.exe is missing after unpacking`, or the program disappears after install | An antivirus removed it | Do not disable the antivirus. Tell the person which program blocked it; they can allow RandomAI Studio there themselves. Then do the install steps of the Windows guide again. If it happens again, write the report |
+| Windows: an antivirus names a file `install.ps1` or `randomai-studio-install.ps1` | Until December 2026 the Windows install ran a PowerShell script, and some antivirus programs took it for something harmful because it downloaded and unpacked a program. It is no longer used | Nothing to allow and nothing to run. Follow the Windows guide: it has no script |
 | Windows: "Smart App Control blocked an app that may be unsafe" | Windows refuses apps without a publisher's signature | It cannot be allowed for one app. Tell the person what step 1 of the Windows guide says about the community's help page; never switch it off yourself. If it is off and Windows still blocks the app, write the report |
 | Windows: a small window says "Please open RandomAI Studio from the Start menu or from its Desktop icon this one time" | The app was started from inside the Claude desktop app and could not get out of its container by itself | Ask the person to do exactly that, once. Afterwards the app opens normally however it is started |
 | Windows: after closing and opening again the app asks for the Skool login again, or its projects and settings are gone | Versions up to 0.1.8 kept their data in AppData. Windows gives every program started from the Claude desktop app a private copy of AppData, so the app the installer opened and the app opened from the Desktop each had their own data | Update: from version 0.1.9 the app keeps its data in the user folder and carries the older data over. No video was lost: the films are in the person's `RandomAI Studio` folder |
-| The status file says `gate` but the person sees no window | The window is behind others or on another screen | Mac: `open -a "RandomAI Studio"`. Windows: start the program again; it brings its window forward |
+| The status file says `gate` but the person sees no window | The window is behind others or on another screen | Mac: `open -a "RandomAI Studio"`. Windows: run the line of step 3 of the Windows guide that opens the app; it brings its window forward |
 | Windows: in the app's chat the AI says it cannot run commands ("This tool is not available inside RandomAI Studio") | Version 0.1.4 refused PowerShell, which Claude Code uses for commands on a computer without Git for Windows | Update: from version 0.1.5 the app allows it |
 | In the app, "Set up transcription" ends with "Transcription is set up" but the step on Home still offers **Set up** | Versions up to 0.1.5 looked for the speech model in the wrong folder. Transcription itself works | Update: from version 0.1.6 the step shows as done by itself. No new set-up is needed |
 | The log ends with a line containing `failed to start` | Something inside the app did not start | Run Fix once. Then the report |
